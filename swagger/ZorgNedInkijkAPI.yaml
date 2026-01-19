@@ -1,0 +1,2460 @@
+openapi: 3.0.4
+info:
+  title: Regie-backoffice API
+  description: 'Een open standaard om gegevensuitwisseling tussen regiesystemen en backofficeapplicaties mogelijk te maken. Vanuit gemeenten is er behoefte om gegevens tussen regie- en backofficeapplicaties uit te wisselen. Omdat hier geen standaard voor is vanuit VNG-Realisatie of het Zorginstituut hebben enkele leveranciers (ZorgNed, Solviteers Software) hier zelf het initiatief toe genomen.'
+  contact:
+    name: ZorgNed Automatisering B.V.
+    url: https://www.zorgned.nl
+    email: info@zorgned.nl
+  version: '1.11'
+servers:
+  - url: https://zorgned.nl/webservices/api
+paths:
+  /api/InkijkAPI/v1/aanvragen:
+    post:
+      tags:
+        - Aanvragen
+      summary: Geeft het klantbeeld van een persoon terug
+      operationId: aanvragen
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersAanvragen'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersAanvragen'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersAanvragen'
+      responses:
+        '200':
+          description: Een collectie van aanvragen (inclusief beschikkingen en producten). Gebruikt HalLink.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AanvraagHalCollectie'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  '/api/InkijkAPI/v1/codelijsten/{codelijst}':
+    get:
+      tags:
+        - Codelijsten
+      summary: Geeft de inhoud van de opgegeven codelijst terug
+      description: 'Het opvragen van een collectie van een bepaalde codelijst, bijvoorbeeld productCategorie.'
+      operationId: CodelijstenCodelijstGet
+      parameters:
+        - name: codelijst
+          in: path
+          description: 'codelijst type, zie CodelijstEnum description.'
+          required: true
+          schema:
+            $ref: '#/components/schemas/CodelijstEnum'
+      responses:
+        '200':
+          description: Een collectie van de gevraagde codelijst
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { }
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/contactgegevens:
+    post:
+      tags:
+        - Personen
+      summary: Van één BSN bij een gemeente worden de contactgegevens opgevraagd.
+      description: Contactgegevens van een persoon opvragen op basis van gemeente en burgerservicenummer
+      operationId: HaalContactgegevensPersoonPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+      responses:
+        '200':
+          description: Contactgegevens van een persoon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contactgegevens'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/declaraties:
+    post:
+      tags:
+        - Personen
+      summary: Geeft de declaraties van de toewijzing terug
+      description: 'Declaraties van een toewijzing opvragen op basis van gemeente, burgerservicenummer en toewijzingnummer'
+      operationId: HaalDeclaratiesPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersDeclaraties'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersDeclaraties'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersDeclaraties'
+      responses:
+        '200':
+          description: Declaraties van de toewijzing
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Declaratie'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/document:
+    post:
+      tags:
+        - Documenten
+      summary: 'Document ophalen op basis van gemeente, burgerservicenummer en documentidentificatie'
+      description: Van één persoon word het document opgevraagd
+      operationId: HaalDocumentPersoonPerIdentificatiePost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersDocument'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersDocument'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersDocument'
+      responses:
+        '200':
+          description: Een document van een persoon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/documenten:
+    post:
+      tags:
+        - Documenten
+      summary: Document collectie ophalen op basis van gemeente en burgerservicenummer
+      description: Documenten van een persoon op basis van gemeente en burgerservicenummer
+      operationId: HaalDocumentenPersoonPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+      responses:
+        '200':
+          description: Documenten van een persoon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Documentenlijst'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  '/api/InkijkAPI/v1/gemeenten/{gemeentecode}/stamtabellen/aangemelddoors':
+    get:
+      tags:
+        - Personen
+      summary: Aangemeld door collectie ophalen op basis van gemeente
+      description: Van één gemeente worden alle Aangemeld door opgevraagd waarvan aangegeven  is dat deze getoond worden in cliëntportaal.
+      operationId: HaalAangemeldDoors
+      parameters:
+        - name: gemeentecode
+          in: path
+          description: 'De CBS gemeentecode, Er moeten 4 cijfers aanwezig zijn'
+          required: true
+          schema:
+            maxLength: 4
+            minLength: 4
+            pattern: '[0-9]{4}'
+            type: string
+      responses:
+        '200':
+          description: Een collectie van aangemeld door
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AangemeldDoor'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  '/api/InkijkAPI/v1/gemeenten/{gemeentecode}/stamtabellen/clientonderzoeken/{identificatie}':
+    get:
+      tags:
+        - Clientonderzoeken
+      summary: 'Het cliëntonderzoek ophalen met het gekoppelde formulier, op basis van het cliëntonderzoekidentificatie.'
+      description: 'Het cliëntonderzoek ophalen met het gekoppelde formulier, op basis van het cliëntonderzoekidentificatie.'
+      operationId: HaalClientonderzoek
+      parameters:
+        - name: gemeentecode
+          in: path
+          description: 'De CBS gemeentecode, Er moeten 4 cijfers aanwezig zijn'
+          required: true
+          schema:
+            maxLength: 4
+            minLength: 4
+            pattern: '[0-9]{4}'
+            type: string
+        - name: identificatie
+          in: path
+          description: De identificatie van het op te halen cliëntonderzoek.
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cliëntonderzoek met die identificatie en het gekoppeld formulier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Clientonderzoek'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  '/api/InkijkAPI/v1/gemeenten/{gemeentecode}/stamtabellen/formulieren':
+    get:
+      tags:
+        - Formulieren
+      summary: Formulieren ophalen op basis van gemeente
+      description: Van één gemeente worden alle formulieren opgevraagd waarvan aangegeven  is dat deze getoond worden in het cliëntportaal.
+      operationId: HaalFormulieren
+      parameters:
+        - name: gemeentecode
+          in: path
+          description: 'De CBS gemeentecode, Er moeten 4 cijfers aanwezig zijn'
+          required: true
+          schema:
+            maxLength: 4
+            minLength: 4
+            pattern: '[0-9]{4}'
+            type: string
+      responses:
+        '200':
+          description: Een collectie formulieren
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Formulierinfo'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  '/api/InkijkAPI/v1/gemeenten/{gemeentecode}/stamtabellen/formulieren/{formulieridentificatie}':
+    get:
+      tags:
+        - Formulieren
+      summary: Formulieren ophalen op basis van gemeente en formulieridentificatie
+      description: Van één gemeente wordt het formulier opgevraagd waarvan aangegeven  is dat deze getoond wordt in het cliëntportaal.
+      operationId: HaalFormulierPerIdentificatie
+      parameters:
+        - name: gemeentecode
+          in: path
+          description: 'De CBS gemeentecode, Er moeten 4 cijfers aanwezig zijn'
+          required: true
+          schema:
+            maxLength: 4
+            minLength: 4
+            pattern: '[0-9]{4}'
+            type: string
+        - name: formulieridentificatie
+          in: path
+          description: Code om een formulier uniek mee te identificeren
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Een volledig formulier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Formulier'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  '/api/InkijkAPI/v1/gemeenten/{gemeentecode}/stamtabellen/hoegevonden':
+    get:
+      tags:
+        - Personen
+      summary: Hoe gevonden collectie ophalen op basis van gemeente
+      description: Van één gemeente worden alle Hoe gevonden opgevraagd waarvan aangegeven  is dat deze getoond worden in het cliëntportaal.
+      operationId: HaalHoeGevonden
+      parameters:
+        - name: gemeentecode
+          in: path
+          description: 'De CBS gemeentecode, Er moeten 4 cijfers aanwezig zijn'
+          required: true
+          schema:
+            maxLength: 4
+            minLength: 4
+            pattern: '[0-9]{4}'
+            type: string
+      responses:
+        '200':
+          description: Een collectie van hoe gevonden
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HoeGevonden'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/persoonsgegevensNAW:
+    post:
+      tags:
+        - Personen
+      summary: Van één BSN bij één gemeente worden de NAW-gegevens opgevraagd.
+      description: NAW-gegevens van een persoon opvragen op basis van gemeente en burgerservicenummer
+      operationId: HaalPersoonsgegevensNAWPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersPersoonsgegevensNAW'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersPersoonsgegevensNAW'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersPersoonsgegevensNAW'
+      responses:
+        '200':
+          description: NAW-gegevens van een persoon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersoonsgegevensNAW'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/regiecheck:
+    post:
+      tags:
+        - Regiecheck
+      summary: Van één BSN bij een gemeente de regiecheck opvragen
+      description: Regiecheck van een persoon opvragen op basis van gemeente en burgerservicenummer
+      operationId: regiecheck
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+      responses:
+        '200':
+          description: Contactgegevens van een persoon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Regiecheck'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/relaties:
+    post:
+      tags:
+        - Personen
+      summary: Relatie collectie ophalen op basis van gemeente en burgerservicenummer
+      description: Relaties van een persoon op basis van gemeente en burgerservicenummer
+      operationId: HaalRelatiesPersoonPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersGemeenteBSN'
+      responses:
+        '200':
+          description: Contactgegevens van een persoon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relatiegegevens'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/toewijzing:
+    post:
+      tags:
+        - Toewijzingen
+      summary: Geeft de details van de toewijzing terug
+      operationId: Toewijzing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersToewijzing'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersToewijzing'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersToewijzing'
+      responses:
+        '200':
+          description: Een toewijzing. Gebruikt HalLink.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToewijzingHal'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+  /api/InkijkAPI/v1/toewijzingen:
+    post:
+      tags:
+        - Toewijzingen
+      summary: Geeft collectie van toewijzingen terug
+      description: De collectie van toewijzingen kan gefilterd worden op basis van regeling of de maximale einddatum
+      operationId: Toewijzingen
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParametersToewijzingen'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ParametersToewijzingen'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ParametersToewijzingen'
+      responses:
+        '200':
+          description: Een collectie van toewijzingen. Gebruikt HalLink.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToewijzingHalCollectie'
+        '400':
+          description: BadRequest - Fout in data (header of bericht).
+        '401':
+          description: 'Unauthorized - Geen toegang (geen certificaat, gebruiker onbekend, geen rechten)'
+        '403':
+          description: Forbidden - Access is denied.
+        '404':
+          description: Not Found
+components:
+  schemas:
+    AangemeldDoor:
+      required:
+        - identificatie
+        - isclientzelf
+        - omschrijving
+      type: object
+      properties:
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        isclientzelf:
+          type: boolean
+          description: Gets IsClientZelf
+      additionalProperties: false
+      description: Aangemeld door
+    Aanmeldwijze:
+      required:
+        - identificatie
+        - omschrijving
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Unieke identificatie die gebruikt wordt in koppelvlakken
+        omschrijving:
+          minLength: 1
+          type: string
+      additionalProperties: false
+    Aanvraag:
+      required:
+        - casusIdentificatie
+        - hulpvraag
+        - identificatie
+        - procesIdentificatie
+        - regeling
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        procesIdentificatie:
+          minLength: 1
+          type: string
+          description: De identificatie van het proces van de beschikking
+          example: '"1234"'
+        casusIdentificatie:
+          minLength: 1
+          type: string
+          description: De identificatie van de casus van het proces van de beschikking
+          example: '"123"'
+        regeling:
+          $ref: '#/components/schemas/Regeling'
+        hulpvraag:
+          $ref: '#/components/schemas/Hulpvraag'
+        datumAanmelding:
+          type: string
+          description: Datum registratie melding (wordt later de aanmeld- of aanvraagdatum)
+          format: date
+          nullable: true
+        datumAanvraag:
+          type: string
+          description: De startdatum van het proces dat gekoppeld is aan de aanvraag
+          format: date
+          nullable: true
+        procesMelding:
+          $ref: '#/components/schemas/Proces'
+        procesAanvraag:
+          $ref: '#/components/schemas/Proces'
+        beschikking:
+          $ref: '#/components/schemas/Beschikking'
+        documenten:
+          type: array
+          items:
+            $ref: '#/components/schemas/Documentinfo'
+          description: Gets Documenten
+          nullable: true
+      additionalProperties: false
+      description: Een klantvraag die leidt tot een traject met formele of informele ondersteuning
+    AanvraagHal:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Aanvraag'
+      properties:
+        _links:
+          $ref: '#/components/schemas/AanvraagLinks'
+      additionalProperties: false
+      description: (HAL) _links (https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-4.1.1).
+    AanvraagHalCollectie:
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/HalCollectionLinks'
+        _embedded:
+          $ref: '#/components/schemas/AanvraagHalCollectieEmbedded'
+      additionalProperties: false
+      description: (HAL) _links (https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-4.1.1) en (HAL) _embedded (https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-4.1.2).
+    AanvraagHalCollectieEmbedded:
+      type: object
+      properties:
+        aanvraag:
+          type: array
+          items:
+            $ref: '#/components/schemas/AanvraagHal'
+          description: Gets Aanvraag
+          nullable: true
+      additionalProperties: false
+      description: ''
+    AanvraagLinks:
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+      additionalProperties: false
+      description: 'HalLink gegevens. Voor self, zie HalLink.'
+    Actie:
+      required:
+        - datum
+        - omschrijving
+        - status
+      type: object
+      properties:
+        omschrijving:
+          minLength: 1
+          type: string
+        status:
+          $ref: '#/components/schemas/Actiestatus'
+        datum:
+          type: string
+          format: date
+      additionalProperties: false
+    Actiestatus:
+      required:
+        - identificatie
+        - omschrijving
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+        omschrijving:
+          minLength: 1
+          type: string
+      additionalProperties: false
+    Adres:
+      required:
+        - adrestype
+      type: object
+      properties:
+        adrestype:
+          $ref: '#/components/schemas/AdrestypeEnum'
+      additionalProperties: false
+      description: ''
+    AdrestypeEnum:
+      enum:
+        - R
+        - P
+        - A
+      type: string
+      description: "adrestype: \r\n* `R` - Regulieradres \r\n* `P` - Postbus \r\n* `A` - Antwoordnummer"
+    Afsluitreden:
+      type: object
+      properties:
+        identificatie:
+          type: string
+          nullable: true
+        omschrijving:
+          type: string
+          nullable: true
+      additionalProperties: false
+      description: Afsluitreden van een proces
+    Antwoord:
+      required:
+        - antwoordIdentificatie
+        - antwoordwaarde
+        - volgnummer
+        - voorzieningidentificatie
+        - weergave
+      type: object
+      properties:
+        antwoordwaarde:
+          minLength: 1
+          type: string
+          description: Gets Antwoord
+        antwoordIdentificatie:
+          minLength: 1
+          type: string
+          description: Gets AntwoordIdentificatie
+        volgnummer:
+          type: integer
+          description: Gets Volgnummer
+          format: int32
+        weergave:
+          $ref: '#/components/schemas/AntwoordWeergave'
+        antwoordTekst:
+          type: string
+          description: Gets AntwoordIcoon
+          nullable: true
+        antwoordIcoon:
+          type: string
+          description: Gets AntwoordIcoon
+          nullable: true
+        antwoordKleur:
+          type: string
+          description: Gets AntwoordKleur
+          nullable: true
+        voorzieningidentificatie:
+          minLength: 1
+          type: string
+          description: Gets voorzieningidentificatie
+        gemeenteKode:
+          type: string
+          description: Geeft aan dat dit antwoord alleen getoond wordt wanneer het formulier wordt ingevuld voor deze gemeente.
+          nullable: true
+          example: '0363'
+        bedrag:
+          type: number
+          description: Wanneer dit antwoord wordt gekozen wordt dit bedrag opgeteld bij het totaalbedrag voor een betaling.
+          format: double
+          nullable: true
+          example: 15.5
+      additionalProperties: false
+      description: Antwoord bij vraag van een formulier
+    AntwoordWeergave:
+      enum:
+        - Waarde
+        - Tekst
+        - Icoon
+        - IcoonEnTekst
+        - IcoonEnWaarde
+      type: string
+      description: "* `Waarde` \r\n* `Tekst`     \r\n* `Icoon`     \r\n* `Icoon en tekst`     \r\n* `Icoon en waarde`"
+    Antwoordnummeradres:
+      required:
+        - antwoordnummer
+        - postcode
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Adres'
+      properties:
+        antwoordnummer:
+          type: integer
+          description: Gets Antwoordnummer
+          format: int32
+        postcode:
+          minLength: 1
+          type: string
+          description: Gets Postcode
+        plaats:
+          type: string
+          description: Gets Plaats
+          nullable: true
+      additionalProperties: false
+      description: ''
+    Beschikking:
+      required:
+        - beschikkingNummer
+      type: object
+      properties:
+        beschikkingNummer:
+          type: integer
+          description: Beschikkingnummer van iWmo- en iJw-berichten
+          format: int32
+        datumAfgifte:
+          type: string
+          description: Beschikkingsdatum
+          format: date
+          nullable: true
+        toelichting:
+          type: string
+          description: Eventuele toelichting op de beschikking
+          nullable: true
+        beschikteProducten:
+          type: array
+          items:
+            $ref: '#/components/schemas/BeschiktProduct'
+          description: Gets BeschikteProducten
+          nullable: true
+      additionalProperties: false
+      description: Beschikking die gekoppeld is aan een aanvraag
+    BeschiktProduct:
+      required:
+        - identificatie
+        - product
+        - resultaat
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        externe_identificatie:
+          type: string
+          description: Gets ExterneIdentificatie
+          nullable: true
+        product:
+          $ref: '#/components/schemas/Product'
+        productCategorie:
+          $ref: '#/components/schemas/ProductCategorie'
+        resultaat:
+          $ref: '#/components/schemas/ResultaatEnum'
+        toegewezenProduct:
+          $ref: '#/components/schemas/ToegewezenProduct'
+      additionalProperties: false
+      description: Een product dat door de gemeente is beschikt. Aan het resultaat is te zien of het product is toegewen of afgewzen.
+    Burgerlijkestaat:
+      required:
+        - omschrijving
+      type: object
+      properties:
+        code:
+          type: string
+          description: Gets Code
+          nullable: true
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: De burgerlijke staat van een persoon
+    Clientonderzoek:
+      required:
+        - formulier
+        - gemeentecode
+        - identificatie
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        gemeentecode:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        formulier:
+          $ref: '#/components/schemas/Formulier'
+      additionalProperties: false
+      description: Een cliëntonderzoek en het gekoppelde formulier.
+    CodelijstEnum:
+      enum:
+        - productcategorie
+        - eenheid
+        - frequentie
+        - gemeente
+        - redenbeeindiging
+        - redenwijziging
+        - regeling
+        - relatiesoort
+        - burgerlijkestaat
+        - geslacht
+        - opbouwnaam
+        - actiestatus
+        - afsluitreden
+      type: string
+      description: "* `productCategorie` - productcategorie\r\n* `eenheid` - eenheid\r\n* `frequentie` - frequentie\r\n* `gemeente` - gemeente\r\n* `redenBeeindiging` - reden beëindiging\r\n* `redenWijziging` - reden wijziging\r\n* `regeling` - regeling\r\n* `relatiesoort` - relatiesoort\r\n* `burgerlijkestaat` - burgerlijkestaat\r\n* `geslacht` - geslacht\r\n* `opbouwnaam` - opbouwnaam\r\n* `actiestatus` - actiestatus\r\n* `afsluitreden` - afsluitreden"
+    Contactgegevens:
+      type: object
+      properties:
+        telefoonnummer1:
+          $ref: '#/components/schemas/Telefoongegevens'
+        telefoonnummer2:
+          $ref: '#/components/schemas/Telefoongegevens'
+        emailadres:
+          type: string
+          description: emailadres van client
+          nullable: true
+        correspondentieadres:
+          oneOf:
+            - $ref: '#/components/schemas/Adres'
+            - $ref: '#/components/schemas/Antwoordnummeradres'
+            - $ref: '#/components/schemas/Postbusadres'
+            - $ref: '#/components/schemas/Regulieradres'
+          description: Gets Correspondentieadres
+          nullable: true
+      additionalProperties: false
+      description: Contactgegevens van client
+    Declaratie:
+      required:
+        - bedrag
+        - eenheid
+        - einddatum
+        - factuurnummer
+        - factuurstatus
+        - ingangsdatum
+        - kenmerk
+        - leverancier
+        - productcategorie
+        - status
+        - volume
+      type: object
+      properties:
+        kenmerk:
+          minLength: 1
+          type: string
+          description: Gets Kenmerk
+        product:
+          $ref: '#/components/schemas/Product'
+        productcategorie:
+          $ref: '#/components/schemas/ProductCategorie'
+        ingangsdatum:
+          type: string
+          description: Gets Ingangsdatum
+          format: date
+        einddatum:
+          type: string
+          description: Gets Einddatum
+          format: date
+        volume:
+          type: integer
+          description: Gets Volume
+          format: int32
+        eenheid:
+          $ref: '#/components/schemas/Eenheid'
+        tarief:
+          type: integer
+          description: Gets Volume
+          format: int32
+          nullable: true
+        bedrag:
+          type: integer
+          description: Gets Bedrag
+          format: int32
+        status:
+          $ref: '#/components/schemas/Declaratieregelstatus'
+        leverancier:
+          $ref: '#/components/schemas/Leverancier'
+        factuurnummer:
+          minLength: 1
+          type: string
+          description: Gets Factuurnummer
+        factuurstatus:
+          $ref: '#/components/schemas/Factuurstatus'
+        factuurperiode:
+          type: string
+          description: Gets Factuurperiode
+          nullable: true
+      additionalProperties: false
+      description: Declaraties van een toewijzing van client
+    Declaratieregelstatus:
+      enum:
+        - TeBeoordelen
+        - Goedgekeurd
+        - Afgekeurd
+      type: string
+      description: "* `TeBeoordelen` - TeBeoordelen \r\n* `Goedgekeurd` - Goedgekeurd \r\n* `Afgekeurd` - Afgekeurd"
+    DigiDGebruiken:
+      enum:
+        - Niet
+        - Optioneel
+        - Verplicht
+      type: string
+      description: "* `Niet` \r\n* `Optioneel` \r\n* `Verplicht`"
+    Document:
+      required:
+        - inhoud
+        - mimetype
+      type: object
+      properties:
+        omschrijving:
+          type: string
+          description: Gets Omschrijving
+          nullable: true
+        omschrijvingclientportaal:
+          type: string
+          nullable: true
+        inhoud:
+          type: string
+          description: Gets Inhoud
+          format: byte
+        mimetype:
+          minLength: 1
+          type: string
+          description: 'Mime content-disposition type volgende waarden: * application/msword * application/pdf * application/rtf * application/vnd.ms-excel * application/vnd.oasis.opendocument.spreadsheet * application/vnd.oasis.opendocument.text * application/vnd.openxmlformats-officedocument.spreadsheetml.sheet * application/vnd.openxmlformats-officedocument.wordprocessingml.document * image/gif * image/jpeg * image/png * text/plain'
+      additionalProperties: false
+      description: ''
+    Documentenlijst:
+      type: object
+      properties:
+        documenten:
+          type: array
+          items:
+            $ref: '#/components/schemas/Documentinfo'
+          description: Gets Documenten
+          nullable: true
+      additionalProperties: false
+      description: ''
+    Documentinfo:
+      required:
+        - datumDefinitief
+        - documentidentificatie
+      type: object
+      properties:
+        documentidentificatie:
+          minLength: 1
+          type: string
+          description: Gets Documentidentificatie
+        procesIdentificatie:
+          type: string
+          description: De identificatie van het proces waar het document aan gekoppeld is
+          nullable: true
+          example: '"1234"'
+        casusIdentificatie:
+          type: string
+          description: De identificatie van de casus van het proces waar het document aan gekoppeld is
+          nullable: true
+          example: '"123"'
+        omschrijving:
+          type: string
+          description: Gets Omschrijving
+          nullable: true
+        omschrijvingclientportaal:
+          type: string
+          nullable: true
+        datumDefinitief:
+          type: string
+          description: Gets DatumDefinitief
+          format: date-time
+        zaakidentificatie:
+          type: string
+          description: Gets Zaakidentificatie
+          nullable: true
+        bestandsnaam:
+          type: string
+          description: Originele bestandsnaam
+          nullable: true
+      additionalProperties: false
+      description: Documentinfo van een client
+    Eenheid:
+      required:
+        - code
+        - omschrijving
+      type: object
+      properties:
+        code:
+          minLength: 1
+          type: string
+          description: "* `01` - Minuut \r\n* `04` - Uur \r\n* `14` - Etmaal \r\n* `16` - Dagdeel (4 uur) \r\n* `82` - Stuks \r\n* `83` - Euro's"
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: De eenheid (codelijst WMO757 en codelijst JZ757) waarin de voorziening uitgedrukt wordt
+    Factuurstatus:
+      enum:
+        - Ontvangen
+        - InBehandeling
+        - Beoordeeld
+        - Definitief
+        - Betaald
+        - Afgekeurd
+        - PreDefinitief
+      type: string
+      description: "* `Ontvangen` - Ontvangen \r\n* `InBehandeling` - InBehandeling \r\n* `Beoordeeld` - Beoordeeld \r\n* `Definitief` - Definitief \r\n* `Betaald` - Betaald \r\n* `Afgekeurd` - Afgekeurd \r\n* `PreDefinitief` - PreDefinitief"
+    Formulier:
+      required:
+        - bevatSamenvatting
+        - digiDGebruiken
+        - identificatie
+        - inleesberichten
+        - pdfsjablooningericht
+        - titel
+        - tussentijdsOpslaanToegestaan
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        titel:
+          minLength: 1
+          type: string
+          description: Gets Titel
+        omschrijving:
+          type: string
+          description: Gets Omschrijving
+          nullable: true
+        digiDGebruiken:
+          $ref: '#/components/schemas/DigiDGebruiken'
+        bevatSamenvatting:
+          type: boolean
+          description: Gets BevatSamenvatting
+        teVersturenTekst:
+          type: string
+          description: Gets TeVersturenTekst
+          nullable: true
+        verstuurdTekst:
+          type: string
+          description: Gets VerstuurdTekst
+          nullable: true
+        inleesberichten:
+          type: array
+          items:
+            $ref: '#/components/schemas/Inleesbericht'
+          description: Gets Berichtkenmerken
+        vraaggroepen:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vraaggroep'
+          description: Gets Vraaggroepen
+          nullable: true
+        tussentijdsOpslaanToegestaan:
+          type: boolean
+          description: Geeft aan of een formulier tussentijds kan worden opgeslagen
+        pdfsjablooningericht:
+          type: boolean
+          description: Geeft aan of er een briefsjabloon is ingericht om het formulier op te slaan als PDF
+        tekstVoorBetalen:
+          type: string
+          nullable: true
+        tekstNaBetalenGoed:
+          type: string
+          nullable: true
+        tekstNaBetalenFout:
+          type: string
+          nullable: true
+        regeling:
+          $ref: '#/components/schemas/Regeling'
+      additionalProperties: false
+      description: Volledig formulier
+    Formulierinfo:
+      required:
+        - digiDGebruiken
+        - formuliergroep
+        - formuliergroepidentificatie
+        - formuliergroepvolgnummer
+        - identificatie
+        - omschrijvingTonen
+        - titel
+        - tonenGegroepeerd
+        - tonenInClientportaal
+      type: object
+      properties:
+        titel:
+          minLength: 1
+          type: string
+          description: Gets Titel
+        omschrijving:
+          type: string
+          description: Gets Omschrijving
+          nullable: true
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        digiDGebruiken:
+          $ref: '#/components/schemas/DigiDGebruiken'
+        tonenInClientportaal:
+          $ref: '#/components/schemas/TonenInClientportaal'
+        volgnummer:
+          type: integer
+          description: Gets Volgnummer
+          format: int32
+          nullable: true
+        omschrijvingTonen:
+          type: boolean
+          description: Gets OmschrijvingTonenInClientportaal
+        tonenGegroepeerd:
+          type: boolean
+          description: Gets TonenGegroepeerd
+        formuliergroepidentificatie:
+          minLength: 1
+          type: string
+          description: Gets Formuliergroepidentificatie
+        formuliergroepvolgnummer:
+          type: integer
+          description: Gets Formuliergroepidentificatie
+          format: int32
+        formuliergroep:
+          minLength: 1
+          type: string
+          description: Gets Formuliergroep
+      additionalProperties: false
+      description: Korte beschrijving formulier
+    Frequentie:
+      required:
+        - code
+        - omschrijving
+      type: object
+      properties:
+        code:
+          minLength: 1
+          type: string
+          description: "* `1` - Per dag \r\n* `2` - Per week \r\n* `3` - Per vier weken \r\n* `4` - Per maand \r\n* `5` - Per jaar \r\n* `6` - Per beschikking"
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: De frequentie (codelijst WMO756 en codelijst JZ756) waarin de eenheid van de voorziening uitgedrukt wordt
+    Gemeente:
+      required:
+        - omschrijving
+      type: object
+      properties:
+        code:
+          type: string
+          description: Gets Code
+          nullable: true
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: De burgerlijke staat van een persoon
+    Geslacht:
+      required:
+        - omschrijving
+      type: object
+      properties:
+        code:
+          type: string
+          description: "* `M` - Man \r\n* `V` - Vrouw \r\n* `O` - Onbekend"
+          nullable: true
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: Het geslacht van een persoon
+    HalCollectionLinks:
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+      additionalProperties: false
+      description: 'HalLink gegevens. Voor self, zie HalLink.'
+    HalLink:
+      required:
+        - href
+      type: object
+      properties:
+        href:
+          $ref: '#/components/schemas/Href'
+        title:
+          type: string
+          description: '(HAL) Title zoals gespecificeerd in: https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-5.7'
+          nullable: true
+      additionalProperties: false
+      description: '(HAL) Link Object zoals gespecificeerd in: https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-5'
+    HoeGevonden:
+      required:
+        - identificatie
+        - omschrijving
+      type: object
+      properties:
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+      additionalProperties: false
+      description: Hoe gevonden
+    Href:
+      type: object
+      additionalProperties: false
+      description: '(HAL) Href zoals gespecificeerd in: https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-5.1'
+    Hulpvraag:
+      required:
+        - datumRegistratie
+      type: object
+      properties:
+        datumRegistratie:
+          type: string
+          description: Datum registratie melding
+          format: date
+        aanmeldwijze:
+          $ref: '#/components/schemas/Aanmeldwijze'
+        verwijzer:
+          $ref: '#/components/schemas/Verwijzer'
+      additionalProperties: false
+    Inleesbericht:
+      required:
+        - gemeente
+        - type
+      type: object
+      properties:
+        kenmerk:
+          type: string
+          description: Gets Kenmerk
+          nullable: true
+        type:
+          $ref: '#/components/schemas/Inleesberichttype'
+        gemeente:
+          $ref: '#/components/schemas/Gemeente'
+      additionalProperties: false
+      description: De burgerlijke staat van een persoon
+    Inleesberichttype:
+      enum:
+        - NieuweHulpvraag
+        - NieuweMelding
+        - NieuweAanvraag
+        - Clientonderzoek
+        - NieuwProces
+      type: string
+      description: "* `NieuweHulpvraag` - JSON Nieuwe hulpvraag \r\n* `NieuweMelding` - JSON Nieuwe melding \r\n* `NieuweAanvraag` - JSON Nieuwe aanvraag"
+    Leverancier:
+      required:
+        - identificatie
+        - omschrijving
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        agbcode:
+          type: string
+          description: De AGB-code (Algemeen GegevensBeheer) is een codenummer in een register van zorgverleners of zorgverleningsinstanties.
+          nullable: true
+        kvk:
+          type: string
+          description: Het KVK-nummer (Kamer van Koophandel) is het nummer van een bedrijf in het Handelsregister.
+          nullable: true
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: 'Zorgaanbieders, leveranciers, huisartsen enz.'
+    Levering:
+      type: object
+      properties:
+        begindatum:
+          type: string
+          description: Dit is de werkelijke startdatum van het leveren van de zorg
+          format: date
+          nullable: true
+        einddatum:
+          type: string
+          description: Dit is de werkelijke einddatum van het leveren van de zorg
+          format: date
+          nullable: true
+        redenBeeindiging:
+          $ref: '#/components/schemas/RedenBeeindiging'
+      additionalProperties: false
+      description: Levering van zorg
+    LeveringsvormEnum:
+      enum:
+        - zin
+        - pgb
+        - fin
+        - omniet
+        - rentelozelening
+        - rentedragendelening
+      type: string
+      description: "* `zin` - zorg in natura \r\n* `pgb` - persoonsgebonden budget \r\n* `fin` - financiële tegemoetkoming in de kosten \r\n* `omniet` - Om niet\r\n* `rentelozelening` - renteloze lening"
+    Memo:
+      required:
+        - omschrijving
+        - tekst
+      type: object
+      properties:
+        identificatie:
+          type: string
+          nullable: true
+        omschrijving:
+          minLength: 1
+          type: string
+        tekst:
+          minLength: 1
+          type: string
+      additionalProperties: false
+    NatuurlijkPersoon:
+      required:
+        - aanduidingNaamgebruik
+        - geboortenaam
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Persoon'
+      properties:
+        bsn:
+          maxLength: 9
+          minLength: 8
+          pattern: '[0-9]?[0-9]{8}'
+          type: string
+          description: Gets Bsn
+        clientidentificatie:
+          type: integer
+          description: Gets Clientidentificatie
+          format: int32
+          nullable: true
+        geslachtsaanduiding:
+          $ref: '#/components/schemas/Geslacht'
+        voorletters:
+          type: string
+          description: Gets Voorletters
+          nullable: true
+        voorvoegsel:
+          type: string
+          description: Gets Voorvoegsel
+          nullable: true
+        geboortenaam:
+          minLength: 1
+          type: string
+          description: Gets Geboortenaam
+        voornamen:
+          type: string
+          description: Gets Voornamen
+          nullable: true
+        roepnaam:
+          type: string
+          description: Gets Roepnaam
+          nullable: true
+        geboortedatum:
+          type: string
+          description: Gets Geboortedatum
+          format: date
+          nullable: true
+        burgerlijkestaat:
+          $ref: '#/components/schemas/Burgerlijkestaat'
+        aanduidingNaamgebruik:
+          $ref: '#/components/schemas/Opbouwnaam'
+        partnernaam:
+          type: string
+          description: Gets Partnernaam
+          nullable: true
+        partnervoorvoegsel:
+          type: string
+          description: Gets Partnervoorvoegsel
+          nullable: true
+      additionalProperties: false
+      description: ''
+    NietNatuurlijkPersoon:
+      required:
+        - kvknummer
+        - organisatienaam
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Persoon'
+      properties:
+        organisatienaam:
+          minLength: 1
+          type: string
+          description: De naam van de organisatie.
+        kvknummer:
+          minLength: 1
+          type: string
+          description: Het unieke 8-cijferig KVK-nummer.
+      additionalProperties: false
+      description: ''
+    Omvang:
+      required:
+        - eenheid
+        - frequentie
+        - omschrijving
+        - volume
+      type: object
+      properties:
+        volume:
+          type: integer
+          description: Gets Volume
+          format: int32
+        eenheid:
+          $ref: '#/components/schemas/Eenheid'
+        frequentie:
+          $ref: '#/components/schemas/Frequentie'
+        omschrijving:
+          minLength: 1
+          type: string
+          description: 'Combinatie volume, eenheid en frequentie voluit geschreven'
+      additionalProperties: false
+      description: Omvang van een product
+    Opbouwnaam:
+      required:
+        - omschrijving
+      type: object
+      properties:
+        code:
+          type: string
+          description: Gets Code
+          nullable: true
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: 'Naamkeuzes zoals deze voorkomen in StUF, het subjectmagazijn, AVA-berichtdefinitie en ZorgNed.'
+    Organisatie:
+      required:
+        - identificatie
+        - naam
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+        naam:
+          minLength: 1
+          type: string
+      additionalProperties: false
+    ParametersAanvragen:
+      required:
+        - burgerservicenummer
+        - gemeentecode
+      type: object
+      properties:
+        burgerservicenummer:
+          maxLength: 9
+          minLength: 8
+          pattern: '[0-9]?[0-9]{8}'
+          type: string
+          description: Het BSN waarvoor de gegevens opgevraagd worden
+        gemeentecode:
+          maxLength: 4
+          minLength: 4
+          pattern: '[0-9]{4}'
+          type: string
+          description: De gemeente waarvoor de gegevens opgevraagd worden
+        regeling:
+          type: string
+          description: De regeling waarvoor de gegevens opgevraagd worden
+          nullable: true
+        maxeinddatum:
+          maxLength: 10
+          minLength: 10
+          pattern: '[0-9]{4}-[0-1][0-9]-[0-3][0-9]'
+          type: string
+          description: De maximale einddatum waarvoor de gegevens opgevraagd worden
+          format: date
+          nullable: true
+      additionalProperties: false
+      description: Parameters voor het opvragen van informatie
+    ParametersDeclaraties:
+      required:
+        - burgerservicenummer
+        - gemeentecode
+        - toewijzingnummer
+      type: object
+      properties:
+        burgerservicenummer:
+          maxLength: 9
+          minLength: 8
+          pattern: '[0-9]?[0-9]{8}'
+          type: string
+          description: Het BSN waarvoor de gegevens opgevraagd worden
+        gemeentecode:
+          maxLength: 4
+          minLength: 4
+          pattern: '[0-9]{4}'
+          type: string
+          description: De gemeente waarvoor de gegevens opgevraagd worden
+        toewijzingnummer:
+          minLength: 1
+          type: string
+          description: Het toewijzingnummer waarvoor de gegevens opgevraagd worden
+      additionalProperties: false
+      description: Parameters voor het opvragen van informatie
+    ParametersDocument:
+      required:
+        - burgerservicenummer
+        - documentidentificatie
+        - gemeentecode
+      type: object
+      properties:
+        burgerservicenummer:
+          maxLength: 9
+          minLength: 8
+          pattern: '[0-9]?[0-9]{8}'
+          type: string
+          description: Het BSN waarvoor de gegevens opgevraagd worden
+        gemeentecode:
+          maxLength: 4
+          minLength: 4
+          pattern: '[0-9]{4}'
+          type: string
+          description: De gemeente waarvoor de gegevens opgevraagd worden
+        documentidentificatie:
+          minLength: 1
+          type: string
+          description: De identificatie waarvoor de gegevens opgevraagd worden
+      additionalProperties: false
+      description: Parameters voor het opvragen van informatie
+    ParametersGemeenteBSN:
+      required:
+        - burgerservicenummer
+        - gemeentecode
+      type: object
+      properties:
+        burgerservicenummer:
+          maxLength: 9
+          minLength: 8
+          pattern: '[0-9]?[0-9]{8}'
+          type: string
+          description: Het BSN waarvoor de gegevens opgevraagd worden
+        gemeentecode:
+          maxLength: 4
+          minLength: 4
+          pattern: '[0-9]{4}'
+          type: string
+          description: De gemeente waarvoor de gegevens opgevraagd worden
+      additionalProperties: false
+      description: Parameters voor het opvragen van informatie
+    ParametersPersoonsgegevensNAW:
+      required:
+        - burgerservicenummer
+        - gemeentecode
+      type: object
+      properties:
+        burgerservicenummer:
+          maxLength: 9
+          minLength: 8
+          pattern: '[0-9]?[0-9]{8}'
+          type: string
+          description: Het BSN waarvoor de gegevens opgevraagd worden
+        gemeentecode:
+          maxLength: 4
+          minLength: 4
+          pattern: '[0-9]{4}'
+          type: string
+          description: De gemeente waarvoor de gegevens opgevraagd worden
+        regeling:
+          type: string
+          description: De regeling waarvoor de gegevens opgevraagd worden
+          nullable: true
+      additionalProperties: false
+      description: Parameters voor het opvragen van persoonsgegevens
+    ParametersToewijzing:
+      required:
+        - burgerservicenummer
+        - gemeentecode
+        - toewijzingnummer
+      type: object
+      properties:
+        burgerservicenummer:
+          maxLength: 9
+          minLength: 8
+          pattern: '[0-9]?[0-9]{8}'
+          type: string
+          description: Het BSN waarvoor de gegevens opgevraagd worden
+        gemeentecode:
+          maxLength: 4
+          minLength: 4
+          pattern: '[0-9]{4}'
+          type: string
+          description: De gemeente waarvoor de gegevens opgevraagd worden
+        toewijzingnummer:
+          minLength: 1
+          type: string
+          description: Het toewijzingnummer waarvoor de gegevens opgevraagd worden
+      additionalProperties: false
+      description: Parameters voor het opvragen van informatie
+    ParametersToewijzingen:
+      required:
+        - burgerservicenummer
+        - gemeentecode
+      type: object
+      properties:
+        burgerservicenummer:
+          maxLength: 9
+          minLength: 8
+          pattern: '[0-9]?[0-9]{8}'
+          type: string
+          description: Het BSN waarvoor de gegevens opgevraagd worden
+        gemeentecode:
+          maxLength: 4
+          minLength: 4
+          pattern: '[0-9]{4}'
+          type: string
+          description: De gemeente waarvoor de gegevens opgevraagd worden
+        regeling:
+          type: string
+          description: De regeling waarvoor de gegevens opgevraagd worden
+          nullable: true
+        maxeinddatum:
+          maxLength: 10
+          minLength: 10
+          pattern: '[0-9]{4}-[0-1][0-9]-[0-3][0-9]'
+          type: string
+          description: De maximale einddatum waarvoor de gegevens opgevraagd worden
+          format: date
+          nullable: true
+      additionalProperties: false
+      description: Parameters voor het opvragen van informatie
+    Persoon:
+      required:
+        - persoontype
+      type: object
+      properties:
+        persoontype:
+          $ref: '#/components/schemas/PersoontypeEnum'
+      additionalProperties: false
+      description: ''
+    PersoonsgegevensNAW:
+      type: object
+      properties:
+        persoon:
+          $ref: '#/components/schemas/NatuurlijkPersoon'
+        inschrijfadres:
+          $ref: '#/components/schemas/Regulieradres'
+      additionalProperties: false
+      description: Clientgegevens
+    PersoontypeEnum:
+      enum:
+        - P
+        - O
+      type: string
+      description: "persoontype: \r\n* `P` - Persoon (natuurlijk persoon) \r\n* `O` - Organisatie (niet natuurlijk persooon)"
+    Postbusadres:
+      required:
+        - postbusnummer
+        - postcode
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Adres'
+      properties:
+        postbusnummer:
+          type: integer
+          description: Gets Postbusnummer
+          format: int32
+        postcode:
+          minLength: 1
+          type: string
+          description: Gets Postcode
+        plaats:
+          type: string
+          description: Gets Plaats
+          nullable: true
+      additionalProperties: false
+      description: ''
+    Proces:
+      required:
+        - datumStart
+        - identificatie
+        - omschrijving
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+        externe_identificatie:
+          type: string
+          nullable: true
+        omschrijving:
+          minLength: 1
+          type: string
+        datumStart:
+          type: string
+          format: date
+        datumAfsluiten:
+          type: string
+          format: date
+          nullable: true
+        redenAfsluiten:
+          $ref: '#/components/schemas/Afsluitreden'
+        acties:
+          type: array
+          items:
+            $ref: '#/components/schemas/Actie'
+          nullable: true
+        memos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Memo'
+          nullable: true
+      additionalProperties: false
+      description: Procesinformatie
+    Product:
+      required:
+        - identificatie
+        - omschrijving
+        - productsoortCode
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        productCode:
+          type: string
+          description: De productcode in het iWmo- en iJw-berichtenverkeer.
+          nullable: true
+        productsoortCode:
+          minLength: 1
+          type: string
+          description: De productcode
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: Een product uit het productenboek
+    ProductCategorie:
+      required:
+        - code
+        - omschrijving
+      type: object
+      properties:
+        code:
+          minLength: 1
+          type: string
+          description: De code gekoppeld aan een iWmo- en iJw-productcategorie voor berichtenverkeer
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: De iWmo- en iJw-productcategorie voor berichtenverkeer
+    RedenBeeindiging:
+      required:
+        - code
+        - omschrijving
+      type: object
+      properties:
+        code:
+          minLength: 1
+          type: string
+          description: Gets Code
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: Reden beëindiging van een levering
+    RedenWijziging:
+      required:
+        - code
+        - omschrijving
+      type: object
+      properties:
+        code:
+          minLength: 1
+          type: string
+          description: Gets Code
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: Dit is de reden van wijzigen van de toewijzing
+    Regeling:
+      required:
+        - identificatie
+        - omschrijving
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        omschrijving:
+          minLength: 1
+          type: string
+          description: De naam van de regeling die wordt gebruikt in ZorgNed
+      additionalProperties: false
+      description: Regeling die gekoppeld is aan een wet
+    Regiecheck:
+      required:
+        - clientidentificatie
+        - regelingen
+        - regievoering
+      type: object
+      properties:
+        clientidentificatie:
+          minLength: 1
+          type: string
+        regelingen:
+          type: array
+          items:
+            $ref: '#/components/schemas/Regeling'
+        regievoering:
+          $ref: '#/components/schemas/Regievoering'
+      additionalProperties: false
+    Regievoerder:
+      required:
+        - identificatie
+        - naam
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+        naam:
+          minLength: 1
+          type: string
+        telefoon:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        einddatum_dienstverband:
+          type: string
+          format: date
+          nullable: true
+        organisatie:
+          $ref: '#/components/schemas/Organisatie'
+        volgnummer:
+          type: integer
+          format: int32
+      additionalProperties: false
+    Regievoering:
+      required:
+        - status
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        einddatum:
+          type: string
+          format: date
+          nullable: true
+        regievoerders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Regievoerder'
+          nullable: true
+      additionalProperties: false
+    Regulieradres:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Adres'
+      properties:
+        huisnummer:
+          type: integer
+          description: Gets Huisnummer
+          format: int32
+          nullable: true
+        huisletter:
+          type: string
+          description: Gets Huisletter
+          nullable: true
+        huisnummerToevoeging:
+          type: string
+          description: Gets HuisnummerToevoeging
+          nullable: true
+        postcode:
+          type: string
+          description: Gets Postcode
+          nullable: true
+        straatnaam:
+          type: string
+          description: Gets Straatnaam
+          nullable: true
+        plaats:
+          type: string
+          description: Gets Plaats
+          nullable: true
+      additionalProperties: false
+      description: ''
+    Relatie:
+      type: object
+      properties:
+        natuurlijkPersoon:
+          $ref: '#/components/schemas/NatuurlijkPersoon'
+        nietNatuurlijkPersoon:
+          $ref: '#/components/schemas/NietNatuurlijkPersoon'
+        inschrijfadres:
+          $ref: '#/components/schemas/Regulieradres'
+        contactgegevens:
+          $ref: '#/components/schemas/Contactgegevens'
+        soort:
+          $ref: '#/components/schemas/Relatiesoort'
+      additionalProperties: false
+    Relatiegegevens:
+      type: object
+      properties:
+        relaties:
+          type: array
+          items:
+            $ref: '#/components/schemas/Relatie'
+          description: Gets Relaties
+          nullable: true
+      additionalProperties: false
+      description: Relaties van client
+    Relatiesoort:
+      required:
+        - code
+        - omschrijving
+      type: object
+      properties:
+        code:
+          type: integer
+          description: "Relatiesoort: \r\n* `0` - Onbekend \r\n* `3` - Curator (juridisch) \r\n* `4` - Financieel (gemachtigd) \r\n* `5` - Financieel (toetsing) \r\n* `6` - Leefeenheid \r\n* `7` - Hulpverlener \r\n* `8` - Specialist \r\n* `9` - Anders \r\n* `10` - Ouder \r\n* `11` - Voogd \r\n* `12` - Partner/echtgeno(o)t(e) \r\n* `13` - Pleegouder \r\n* `14` - Bewindvoerder \r\n* `15` - Mentor \r\n* `16` - Zoon/dochter \r\n* `17` - Familielid \r\n* `18` - Gezinslid \r\n* `19` - Buur \r\n* `20` - Vriend(in)/kennis \r\n* `21` - Cliëntondersteuner \r\n* `22` - Huisarts \r\n* `23` - Erven van \r\n* `24` - Werkgever \r\n* `25` - Wijkcoach \r\n* `1001` - Pleegzoon / pleegdochter \r\n* `1002` - Stiefouder \r\n* `1003` - Broer / zus \r\n* `1004` - Stiefzoon / stiefdochter \r\n* `1005` - Ex-partner"
+          format: int32
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+      additionalProperties: false
+      description: De soort relatie die een persoon ten opzichte van de client heeft.
+    ResultaatEnum:
+      enum:
+        - toegewezen
+        - afgewezen
+      type: string
+      description: "* `toegewezen` - product heeft een beschikking \r\n* `afgewezen` - product is niet beschikt"
+    SpecifiekeSoortVraag:
+      enum:
+        - ClientBSN
+        - ClientGeboortenaam
+        - ClientVoorletters
+        - ClientVoorvoegsel
+        - ClientRoepnaam
+        - ClientGeslacht
+        - ClientGeboortedatum
+        - ClientBurgerlijkeStaat
+        - ClientOpbouwNaam
+        - ClientPartnernaam
+        - ClientPartnerVoorvoegsel
+        - ClientTelefoon1
+        - ClientTelefoon2
+        - ClientEmailadres
+        - HulpvraagOnderwerp
+        - HulpvraagToelichting
+        - HulpvraagAangemeldDoor
+        - HulpvraagAanmelderNaam
+        - HulpvraagAanmelderVoorletters
+        - HulpvraagAanmelderVoorvoegsel
+        - HulpvraagAanmelderEmail
+        - HulpvraagAanmelderTelefoonnummer
+        - ClientInschrijfadresStraat
+        - ClientInschrijfadresHuisnummer
+        - ClientInschrijfadresHuisletter
+        - ClientInschrijfadresHuisnummerToevoeging
+        - ClientInschrijfadresPostcode
+        - ClientInschrijfadresPlaats
+        - Gemeente
+        - Startdatum hulpvraag/proces
+        - Cliënt Correspondentieadres antwoordnummer
+        - Cliënt Correspondentieadres huisletter
+        - Cliënt Correspondentieadres huisnummer
+        - Cliënt Correspondentieadres huisnummer toevoeging
+        - Cliënt Correspondentieadres plaats
+        - Cliënt Correspondentieadres postbusnummer
+        - Cliënt Correspondentieadres postcode
+        - Cliënt Correspondentieadres straat
+        - Ondertekenen document
+        - Voor de cliënt of iemand anders
+        - null_enum
+        - Cliënt concept ten name van
+      type: string
+      description: "* `ClientBSN` - Cliënt BSN   \r\n* `ClientGeboortenaam` - Cliënt Geboortenaam  \r\n* `ClientVoorletters` - Cliënt Voorletters \r\n* `ClientVoorvoegsel` - Cliënt Voorvoegsel \r\n* `ClientRoepnaam` - Cliënt Roepnaam \r\n* `ClientGeslacht` - Cliënt Geslacht \r\n* `ClientGeboortedatum` - Cliënt Geboortedatum \r\n* `ClientBurgerlijkeStaat` - Cliënt Burgerlijke staat \r\n* `ClientOpbouwNaam` - Cliënt Opbouw naam \r\n* `ClientPartnernaam` - Cliënt Partnernaam \r\n* `ClientPartnerVoorvoegsel` - Cliënt Partner voorvoegsel \r\n* `ClientTelefoon1` - Cliënt Telefoon 1 \r\n* `ClientTelefoon2` - Cliënt Telefoon 2 \r\n* `ClientEmailadres` - Cliënt E-mailadres \r\n* `HulpvraagOnderwerp` - Hulpvraag Onderwerp \r\n* `HulpvraagToelichting` - Hulpvraag Toelichting \r\n* `HulpvraagAangemeldDoor` - Hulpvraag Aangemeld door \r\n* `HulpvraagAanmelderNaam` - Hulpvraag Aanmelder naam \r\n* `HulpvraagAanmelderVoorletters` - Hulpvraag Aanmelder voorletters \r\n* `HulpvraagAanmelderVoorvoegsel` - Hulpvraag Aanmelder voorvoegsel \r\n* `HulpvraagAanmelderEmail` - Hulpvraag Aanmelder E-mail \r\n* `HulpvraagAanmelderTelefoonnummer` - Hulpvraag Aanmelder Telefoonnummer \r\n* `ClientInschrijfadresStraat` - Cliënt inschrijfadres straat \r\n* `ClientInschrijfadresHuisnummer` - Cliënt inschrijfadres huisnummer \r\n* `ClientInschrijfadresHuisletter` - Cliënt inschrijfadres huisletter \r\n* `ClientInschrijfadresHuisnummerToevoeging` - Cliënt inschrijfadres huisnummer toevoeging \r\n* `ClientInschrijfadresPostcode` - Cliënt inschrijfadres postcode \r\n* `ClientInschrijfadresPplaats` - Cliënt inschrijfadres plaats \r\n* `Gemeente` - Gemeente\r\n* `VoorDeClientOfIemandAnders` - Voor de cliënt of iemand anders"
+    StatusEnum:
+      enum:
+        - Open
+        - Afgesloten
+        - NVT
+      type: string
+      description: "Status van de regievoering\r\n* `Open` - Open\r\n* `Afgesloten` - Afgesloten \r\n* `NVT` - Niet van toepassing"
+    Telefoongegevens:
+      type: object
+      properties:
+        telefoonnummer:
+          type: string
+          description: Gets Telefoonnummer
+          nullable: true
+        landnummer:
+          type: string
+          description: Gets Landnummer
+          nullable: true
+      additionalProperties: false
+      description: Telefoongegevens van een client
+    ToegewezenProduct:
+      required:
+        - actueel
+        - datumIngangGeldigheid
+      type: object
+      properties:
+        datumIngangGeldigheid:
+          type: string
+          description: Begindatum geldigheid
+          format: date
+        datumEindeGeldigheid:
+          type: string
+          description: Voorziening geldig t/m datum
+          format: date
+          nullable: true
+        datumCheck:
+          type: string
+          description: De checkdatum van de voorziening
+          format: date
+          nullable: true
+        actueel:
+          type: boolean
+          description: Geeft aan of product actueel is
+        omvang:
+          $ref: '#/components/schemas/Omvang'
+        budget:
+          type: integer
+          description: Het budget van de voorziening.
+          format: int32
+          nullable: true
+        leveringsvorm:
+          $ref: '#/components/schemas/LeveringsvormEnum'
+        leverancier:
+          $ref: '#/components/schemas/Leverancier'
+        toelichting:
+          type: string
+          description: Eventuele toelichting op het beschikte product
+          nullable: true
+        toewijzingen:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/Toewijzing'
+              - $ref: '#/components/schemas/ToewijzingHal'
+            description: Toewijzing van een product gekoppeld aan een aanvraag.
+          description: Gets Toewijzingen
+          nullable: true
+        betrokkenen:
+          type: array
+          items:
+            type: string
+          nullable: true
+      additionalProperties: false
+      description: Toegewezen product gekoppeld aan een aanvraag.
+    Toewijzing:
+      required:
+        - leverancier
+        - toewijzingNummer
+      type: object
+      properties:
+        toewijzingNummer:
+          minLength: 1
+          type: string
+          description: Landelijke sleutel voor het identificeren van de toewijzing. Moet uniek zijn per gemeente. Wordt zowel gebruikt voor het landelijk berichten verkeer als onze WRV-factuurcontrole
+        toewijzingsDatumTijd:
+          type: string
+          description: Komt overeen met toewijzingsdatum en tijd uit het 301-bericht
+          format: date-time
+          nullable: true
+        ingangsdatum:
+          type: string
+          description: Komt overeen met ingangsdatum uit het 301-bericht
+          format: date
+          nullable: true
+        einddatum:
+          type: string
+          description: Komt overeen met einddatum uit het 301-bericht
+          format: date
+          nullable: true
+        datumOpdracht:
+          type: string
+          description: Komt overeen met het tijdstip uit het 301-bericht
+          format: date-time
+          nullable: true
+        leverancier:
+          $ref: '#/components/schemas/Leverancier'
+        referentieAanbieder:
+          type: string
+          description: Gets ReferentieAanbieder
+          nullable: true
+        redenWijziging:
+          $ref: '#/components/schemas/RedenWijziging'
+        leveringen:
+          type: array
+          items:
+            $ref: '#/components/schemas/Levering'
+          description: Gets Leveringen
+          nullable: true
+      additionalProperties: false
+      description: Toewijzing van een product gekoppeld aan een aanvraag.
+    ToewijzingHal:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Toewijzing'
+      properties:
+        _links:
+          $ref: '#/components/schemas/ToewijzingLinks'
+      additionalProperties: false
+      description: (HAL) _links (https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-4.1.1).
+    ToewijzingHalCollectie:
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/HalCollectionLinks'
+        _embedded:
+          $ref: '#/components/schemas/ToewijzingHalCollectieEmbedded'
+      additionalProperties: false
+      description: (HAL) _links (https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-4.1.1) en (HAL) _embedded (https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-08#section-4.1.2).
+    ToewijzingHalCollectieEmbedded:
+      type: object
+      properties:
+        toewijzingen:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToewijzingHal'
+          description: Gets Toewijzingen
+          nullable: true
+      additionalProperties: false
+      description: ''
+    ToewijzingLinks:
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+      additionalProperties: false
+      description: 'HalLink gegevens. Voor self, zie HalLink.'
+    TonenInClientportaal:
+      enum:
+        - Nee
+        - AlleenInHetClientportaal
+        - AlleenOpDeAlgemeneFormulierenPagina
+        - Altijd
+      type: string
+      description: "* `Nee` \r\n* `AlleenInHetClientportaal` \r\n* `AlleenOpDeAlgemeneFormulierenPagina` \r\n* `Altijd`"
+    Typevraag:
+      enum:
+        - Keuzelijst
+        - Radiobuttons
+        - Datum
+        - VrijeTekstKort
+        - MemoZonderOpmaak
+        - BijlageToevoegen
+        - Checkbox
+        - Getal
+        - Bedrag
+        - MemoMetOpmaak
+        - Beoordelingsschaal
+        - Tijdstip
+        - Informatief
+      type: string
+      description: "* `Keuzelijst` - Keuzelijst \r\n* `Radiobuttons` - Radiobuttons \r\n* `Datum` - Datum \r\n* `VrijeTekstKort` - Vrije tekst (kort) \r\n* `MemoZonderOpmaak` - Memo (zonder opmaak) \r\n* `BijlageToevoegen` - Bijlage toevoegen \r\n* `Checkbox` - Checkbox \r\n* `Getal` - Getal \r\n* `Bedrag` - Bedrag \r\n* `MemoMetOpmaak` - Memo (met opmaak) \r\n* `Beoordelingsschaal` - Beoordelingsschaal"
+    Verwijzer:
+      required:
+        - soort
+      type: object
+      properties:
+        soort:
+          $ref: '#/components/schemas/VerwijzerSoort'
+        leverancier:
+          $ref: '#/components/schemas/Leverancier'
+        naam:
+          type: string
+          nullable: true
+        voorletters:
+          type: string
+          nullable: true
+        voorvoegsel:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        telefoon:
+          type: string
+          nullable: true
+        bereikbaar:
+          type: string
+          description: Tijdstip dat de verwijzer/aanmelder bereikbaar is
+          nullable: true
+      additionalProperties: false
+    VerwijzerSoort:
+      required:
+        - identificatie
+        - omschrijving
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Unieke identificatie die gebruikt wordt in koppelvlakken
+        omschrijving:
+          minLength: 1
+          type: string
+      additionalProperties: false
+    Voorwaarde:
+      required:
+        - antwoordidentificatie
+        - vraaggroepidentificatie
+        - vraagidentificatie
+      type: object
+      properties:
+        vraaggroepidentificatie:
+          minLength: 1
+          type: string
+          description: Gets Vraaggroepidentificatie
+        vraagidentificatie:
+          minLength: 1
+          type: string
+          description: Gets Vraagidentificatie
+        antwoordidentificatie:
+          minLength: 1
+          type: string
+          description: Gets Antwoordidentificatie
+      additionalProperties: false
+      description: Voorwaarde die kan worden gesteld aan een vraag
+    Vraag:
+      required:
+        - identificatie
+        - type
+        - verplicht
+        - volgnummer
+        - vraagtekst
+        - wijzigbaarIndienGevuld
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        volgnummer:
+          type: integer
+          description: Gets Volgnummer
+          format: int32
+        vraagtekst:
+          minLength: 1
+          type: string
+          description: Gets Vraagtekst
+        tooltip:
+          type: string
+          description: Gets Tooltip
+          nullable: true
+        verplicht:
+          type: boolean
+          description: Gets Verplicht
+        documentidentificatie:
+          type: string
+          description: Gets Documentidentificatie
+          nullable: true
+        type:
+          $ref: '#/components/schemas/Typevraag'
+        specifiek:
+          $ref: '#/components/schemas/SpecifiekeSoortVraag'
+        wijzigbaarIndienGevuld:
+          type: boolean
+          description: Gets Wijzigbaar
+        uitlijning:
+          $ref: '#/components/schemas/VraagUitlijning'
+        uitTeVoerenControle:
+          $ref: '#/components/schemas/VraagUitTeVoerenControle'
+        soortVoorwaarde:
+          $ref: '#/components/schemas/VraagSoortVoorwaarde'
+        Antwoorden:
+          type: array
+          items:
+            $ref: '#/components/schemas/Antwoord'
+          description: Gets Antwoorden
+          nullable: true
+        Voorwaarden:
+          type: array
+          items:
+            $ref: '#/components/schemas/Voorwaarde'
+          description: Gets Voorwaarden
+          nullable: true
+      additionalProperties: false
+      description: Vraag van een formulier
+    VraagSoortVoorwaarde:
+      enum:
+        - TenMinsteEenVoorwaarde
+        - AlleVoorwaarden
+      type: string
+      description: "* `TenMinsteEenVoorwaarde` \r\n* `AlleVoorwaarden` \r\n* `Telefoon` \r\n* `Email`"
+    VraagUitTeVoerenControle:
+      enum:
+        - Postcode
+        - IBAN
+        - Telefoon
+        - Email
+      type: string
+      description: "* `Postcode` \r\n* `IBAN` \r\n* `Telefoon` \r\n* `Email`"
+    VraagUitlijning:
+      enum:
+        - Horizontaal
+        - Verticaal
+      type: string
+      description: "* `Horizontaal` \r\n* `Verticaal`"
+    Vraaggroep:
+      required:
+        - identificatie
+        - omschrijving
+        - paginanummer
+        - volgnummer
+      type: object
+      properties:
+        identificatie:
+          minLength: 1
+          type: string
+          description: Gets Identificatie
+        paginanummer:
+          type: integer
+          description: Gets Paginanummer
+          format: int32
+        volgnummer:
+          type: integer
+          description: Gets Volgnummer
+          format: int32
+        omschrijving:
+          minLength: 1
+          type: string
+          description: Gets Omschrijving
+        toelichting:
+          type: string
+          description: Gets Toelichting
+          nullable: true
+        paginanaamafwijkend:
+          type: string
+          description: Gets PaginanaamAfwijkend
+          nullable: true
+        Vragen:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vraag'
+          description: Gets Vragen
+          nullable: true
+      additionalProperties: false
+      description: Vraaggroep van een formulier waar vragen aan gekoppeld kunnen worden
